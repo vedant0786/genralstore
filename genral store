@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart General Store 🛍️</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      background: #f5f5f5;
+      color: #333;
+    }
+
+    header {
+      background: #222;
+      color: white;
+      padding: 15px;
+      text-align: center;
+    }
+
+    nav {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    nav button {
+      background: #ff6600;
+      border: none;
+      color: white;
+      padding: 10px 15px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    nav button:hover {
+      background: #ff8533;
+    }
+
+    section {
+      display: none;
+      padding: 20px;
+    }
+
+    section.active {
+      display: block;
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 15px;
+    }
+
+    .product-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 20px;
+      padding: 10px;
+    }
+
+    .product {
+      background: white;
+      border-radius: 10px;
+      padding: 15px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+      text-align: center;
+      transition: transform 0.2s;
+    }
+
+    .product:hover {
+      transform: scale(1.03);
+    }
+
+    .product img {
+      width: 100%;
+      height: 150px;
+      object-fit: cover;
+      border-radius: 8px;
+    }
+
+    .product button {
+      margin-top: 10px;
+      background: #28a745;
+      color: white;
+      border: none;
+      padding: 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      width: 100%;
+    }
+
+    #cart-items div {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: white;
+      margin: 5px 0;
+      padding: 10px;
+      border-radius: 8px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+
+    #checkout-form {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      max-width: 400px;
+      margin: auto;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+
+    #checkout-form input,
+    #checkout-form textarea {
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      width: 100%;
+    }
+
+    #checkout-form button {
+      background: #007bff;
+      color: white;
+      border: none;
+      padding: 10px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    footer {
+      text-align: center;
+      background: #222;
+      color: white;
+      padding: 10px;
+      font-size: 14px;
+      position: relative;
+      margin-top: 30px;
+    }
+
+    @media (max-width: 600px) {
+      header h1 {
+        font-size: 22px;
+      }
+      nav button {
+        padding: 8px 10px;
+        font-size: 14px;
+      }
+      .product img {
+        height: 120px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Smart General Store 🛍️</h1>
+    <nav>
+      <button onclick="showSection('products')">Products</button>
+      <button onclick="showSection('cart')">Cart (<span id='cart-count'>0</span>)</button>
+      <button onclick="showSection('checkout')">Checkout</button>
+    </nav>
+  </header>
+
+  <!-- Products -->
+  <section id="products" class="active">
+    <h2>Available Products</h2>
+    <div class="product-list" id="product-list"></div>
+  </section>
+
+  <!-- Cart -->
+  <section id="cart">
+    <h2>Your Cart</h2>
+    <div id="cart-items"></div>
+    <p id="cart-total" style="text-align:center;font-weight:bold;"></p>
+    <div style="text-align:center;">
+      <button onclick="clearCart()" style="background:#dc3545;color:white;border:none;padding:10px;border-radius:8px;">Clear Cart</button>
+    </div>
+  </section>
+
+  <!-- Checkout -->
+  <section id="checkout">
+    <h2>Checkout</h2>
+    <form id="checkout-form" onsubmit="submitOrder(event)">
+      <label>Full Name:</label>
+      <input type="text" id="name" required>
+
+      <label>Phone Number:</label>
+      <input type="text" id="phone" required>
+
+      <label>Delivery Address:</label>
+      <textarea id="address" required></textarea>
+
+      <button type="submit">Place Order</button>
+    </form>
+    <div id="order-summary" style="text-align:center;margin-top:20px;"></div>
+  </section>
+
+  <footer>
+    © 2025 Smart General Store | All Rights Reserved
+  </footer>
+
+  <script>
+    const products = [
+      { id: 1, name: "Coca Cola", price: 40, img: "https://m.media-amazon.com/images/I/61+ZsV8YjSL._SL1500_.jpg" },
+      { id: 2, name: "Lays Chips", price: 20, img: "https://m.media-amazon.com/images/I/81q4hxX1ZpL._SL1500_.jpg" },
+      { id: 3, name: "Maggie Noodles", price: 25, img: "https://m.media-amazon.com/images/I/81gk4DJQG7L._SL1500_.jpg" },
+      { id: 4, name: "Dettol Soap", price: 35, img: "https://m.media-amazon.com/images/I/61BzAj0t0CL._SL1000_.jpg" },
+      { id: 5, name: "Biscuits Pack", price: 15, img: "https://m.media-amazon.com/images/I/61Ozgu2xDfL._SL1500_.jpg" }
+    ];
+
+    let cart = JSON.parse(localStorage.getItem('cart')) || [];
+
+    function showSection(id) {
+      document.querySelectorAll('section').forEach(sec => sec.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      if (id === 'cart') displayCart();
+      if (id === 'products') displayProducts();
+    }
+
+    function displayProducts() {
+      const container = document.getElementById('product-list');
+      container.innerHTML = '';
+      products.forEach(p => {
+        container.innerHTML += `
+          <div class="product">
+            <img src="${p.img}" alt="${p.name}">
+            <h3>${p.name}</h3>
+            <p>₹${p.price}</p>
+            <button onclick="addToCart(${p.id})">Add to Cart</button>
+          </div>`;
+      });
+    }
+
+    function addToCart(id) {
+      const item = products.find(p => p.id === id);
+      const existing = cart.find(p => p.id === id);
+      if (existing) existing.qty++;
+      else cart.push({ ...item, qty: 1 });
+      localStorage.setItem('cart', JSON.stringify(cart));
+      updateCartCount();
+      alert(`${item.name} added to cart!`);
+    }
+
+    function displayCart() {
+      const container = document.getElementById('cart-items');
+      container.innerHTML = '';
+      let total = 0;
+      cart.forEach(item => {
+        total += item.price * item.qty;
+        container.innerHTML += `
+          <div>
+            <span>${item.name} (x${item.qty})</span>
+            <span>₹${item.price * item.qty} <button onclick="removeFromCart(${item.id})">❌</button></span>
+          </div>`;
+      });
+      document.getElementById('cart-total').textContent = `Total: ₹${total}`;
+    }
+
+    function removeFromCart(id) {
+      cart = cart.filter(p => p.id !== id);
+      localStorage.setItem('cart', JSON.stringify(cart));
+      displayCart();
+      updateCartCount();
+    }
+
+    function clearCart() {
+      cart = [];
+      localStorage.removeItem('cart');
+      displayCart();
+      updateCartCount();
+    }
+
+    function updateCartCount() {
+      document.getElementById('cart-count').textContent = cart.length;
+    }
+
+    function submitOrder(e) {
+      e.preventDefault();
+      const name = document.getElementById('name').value;
+      const phone = document.getElementById('phone').value;
+      const address = document.getElementById('address').value;
+
+      const summary = `
+        <h3>✅ Order Placed Successfully!</h3>
+        <p><strong>Name:</strong> ${name}</p>
+        <p><strong>Phone:</strong> ${phone}</p>
+        <p><strong>Address:</strong> ${address}</p>
+        <p><strong>Total Items:</strong> ${cart.length}</p>
+      `;
+
+      document.getElementById('order-summary').innerHTML = summary;
+      clearCart();
+      e.target.reset();
+      alert('Your order has been placed successfully!');
+    }
+
+    displayProducts();
+    updateCartCount();
+  </script>
+</body>
+</html>
